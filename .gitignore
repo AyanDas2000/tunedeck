@@ -1,0 +1,9 @@
+build/
+build.noindex/
+dist/
+target/
+.DS_Store
+*.xcuserstate
+.claude/
+__pycache__/
+*.wav
