@@ -2,16 +2,9 @@
 // A loud wave that settles into a flat line and a dot: noise into quiet. Few, thick shapes, so it still reads small.
 import AppKit
 func rgb(_ v: Int, _ a: CGFloat = 1) -> NSColor { NSColor(srgbRed: CGFloat(v >> 16) / 255, green: CGFloat(v >> 8 & 255) / 255, blue: CGFloat(v & 255) / 255, alpha: a) }
-/// Rounded tile with the smooth corners macOS uses.
+/// The standard Mac tile. With any other outline macOS frames the largest size in grey.
 func tile() -> NSBezierPath {
-  let p = NSBezierPath(), n = 5.0, r = 412.0
-  for i in 0...720 {
-    let t = Double(i) / 720 * 2 * .pi, c = cos(t), s = sin(t)
-    let q = NSPoint(x: 512 + r * (c < 0 ? -1 : 1) * pow(abs(c), 2 / n), y: 512 + r * (s < 0 ? -1 : 1) * pow(abs(s), 2 / n))
-    i == 0 ? p.move(to: q) : p.line(to: q)
-  }
-  p.close()
-  return p
+  NSBezierPath(cgPath: CGPath(roundedRect: CGRect(x: 100, y: 100, width: 824, height: 824), cornerWidth: 185.4, cornerHeight: 185.4, transform: nil))
 }
 /// The wave: one and a half turns that die away smoothly. mac/MenuIcon.swift draws the same shape.
 func wave(from x0: Double, to x1: Double, y: Double, height: Double) -> NSBezierPath {
