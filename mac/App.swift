@@ -99,11 +99,13 @@ final class Delegate: NSObject, NSApplicationDelegate {
         NSApp.terminate(nil)
       }
     }
-    if let path = argument("--login-check") { // switches Open at login on and off again
+    if let path = argument("--login-check") { // switches Open at login on and off again; --keep leaves it on
       devices.access.openAtLogin(true)
       lines.append("on: \(devices.access.login.rawValue) \(devices.access.loginProblem ?? "")") // 1 is on, 2 waits for a yes in System Settings
-      devices.access.openAtLogin(false)
-      lines.append("off: \(devices.access.login.rawValue)")
+      if !CommandLine.arguments.contains("--keep") {
+        devices.access.openAtLogin(false)
+        lines.append("off: \(devices.access.login.rawValue)")
+      }
       try? lines.joined(separator: "\n").write(toFile: path, atomically: true, encoding: .utf8)
       NSApp.terminate(nil)
     }
