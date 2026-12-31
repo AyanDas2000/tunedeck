@@ -72,7 +72,7 @@ A live view of whatever is playing, in five styles. The colours can follow the a
 2. **Open it** and drag **Tunedeck** onto **Applications**.
 3. **Open Tunedeck.** The first time, macOS stops it (see below). After that it lives in the menu bar, as a small wave with a dot.
 
-To start it with your Mac, add it in **System Settings › General › Login Items & Extensions**.
+A welcome window shows where it lives and explains each permission before macOS asks. To start Tunedeck with your Mac, switch on **Open at login** there, or later in its **Settings**.
 
 ### The first launch warning
 

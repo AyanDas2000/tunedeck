@@ -14,7 +14,8 @@ swiftc -O -parse-as-library -swift-version 5 -target arm64-apple-macos14.4 \
   -framework IOBluetooth -framework CoreAudio -o "$APP/Contents/MacOS/Tunedeck"
 strip -S "$APP/Contents/MacOS/Tunedeck" # debug notes hold the build folder's path
 mkdir -p "$APP/Contents/Resources"
-cp mac/icon/AppIcon.icns "$APP/Contents/Resources/"
+rm -f "$APP/Contents/Resources/"*.icns
+cp mac/icon/AppIcon.icns "$APP/Contents/Resources/Tunedeck.icns" # a new name with a new drawing, or macOS keeps showing the old one
 cp mac/Info.plist "$APP/Contents/Info.plist"
 # A stable identity keeps macOS's permissions across rebuilds; ad-hoc signing makes every build look like a new app.
 IDENTITY="${SIGN_IDENTITY:-}"

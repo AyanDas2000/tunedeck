@@ -4,6 +4,7 @@ import SwiftUI
 struct SettingsView: View {
   @ObservedObject var look: Look
   @ObservedObject var live: Live
+  let access: Access
   var body: some View {
     Card {
       Text("Theme").fontWeight(.semibold)
@@ -41,6 +42,14 @@ struct SettingsView: View {
           .buttonStyle(FrameStyle(on: live.style == v))
         }
       }
+    }
+    Card {
+      HStack {
+        Label("Open at login", systemImage: "power")
+        Spacer()
+        LoginSwitch(access: access)
+      }
+      LoginNote(access: access)
     }
   }
   private var about: String {

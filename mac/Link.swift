@@ -268,6 +268,7 @@ final class Devices: NSObject, ObservableObject {
   let sound = Sound()
   let live = Live()
   let look = Look()
+  let access = Access()
   private(set) lazy var mixer = Mixer(effects: effects)
   /// The open tab: "mac" or a device.
   @Published var selected = UserDefaults.standard.string(forKey: "tab") ?? "mac"
@@ -279,8 +280,12 @@ final class Devices: NSObject, ObservableObject {
 
   /// Looks the devices up ahead of time, because the first Bluetooth lookup takes seconds.
   func begin() {
-    scan()
     volumes.onChange = { [weak self] in self?.rescan() }
+    access.onBluetooth = { [weak self] in self?.watch() }
+    if access.bluetooth == .allowed { watch() }
+  }
+  private func watch() {
+    scan()
     IOBluetoothDevice.register(forConnectNotifications: self, selector: #selector(arrived))
   }
   @objc private func arrived(_ note: IOBluetoothUserNotification, device: IOBluetoothDevice) { rescan() }
@@ -298,6 +303,7 @@ final class Devices: NSObject, ObservableObject {
   private var watched: Set<String> = []
 
   func scan() {
+    guard access.bluetooth == .allowed else { return } // looking would make macOS ask before we have said why
     let connected = (IOBluetoothDevice.pairedDevices() as? [IOBluetoothDevice] ?? []).filter { $0.isConnected() }
     var next: [Link] = []
     for device in connected {
@@ -317,9 +323,11 @@ final class Devices: NSObject, ObservableObject {
       log("tabs now: " + (["Mac"] + next.map(\.shortName)).joined(separator: ", "))
     }
   }
+  func askSound() { live.ask { [weak self] in self?.open == true } }
   func panelOpened() {
     closing?.cancel()
     open = true
+    access.refresh()
     sound.visible = true
     live.visible = true
     look.visible = true

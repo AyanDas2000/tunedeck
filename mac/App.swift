@@ -35,6 +35,7 @@ struct TunedeckApp: App {
 final class Delegate: NSObject, NSApplicationDelegate {
   let devices = Devices()
   private lazy var floating = Floating(devices)
+  private lazy var welcome = WelcomeWindow(devices) { [weak self] in self?.floating.show() }
   private var lines: [String] = []
 
   private func argument(_ name: String) -> String? {
@@ -44,7 +45,7 @@ final class Delegate: NSObject, NSApplicationDelegate {
   }
   /// Opening the app again, from the app drawer or Spotlight, opens the panel.
   func applicationShouldHandleReopen(_ app: NSApplication, hasVisibleWindows: Bool) -> Bool {
-    floating.show()
+    WelcomeWindow.seen ? floating.show() : welcome.show()
     return false
   }
   private func after(_ seconds: Double, _ work: @escaping () -> Void) {
@@ -61,7 +62,7 @@ final class Delegate: NSObject, NSApplicationDelegate {
       }
     }
     // Copies started for checks leave the volume to the real one.
-    if argument("--report") == nil, argument("--snapshot") == nil, argument("--switch-check") == nil, argument("--live-check") == nil, argument("--theme-check") == nil {
+    if argument("--report") == nil, argument("--snapshot") == nil, argument("--switch-check") == nil, argument("--live-check") == nil, argument("--login-check") == nil, argument("--theme-check") == nil {
       if let path = argument("--volume-log") {
         let start = Date()
         devices.volumes.log = { s in
@@ -71,7 +72,10 @@ final class Delegate: NSObject, NSApplicationDelegate {
       }
       devices.log = { self.devices.volumes.log($0) }
       devices.volumes.begin()
-      DispatchQueue.main.async { self.devices.begin() }
+      DispatchQueue.main.async {
+        self.devices.begin()
+        if !WelcomeWindow.seen || CommandLine.arguments.contains("--welcome") { self.welcome.show() }
+      }
       _ = devices.mixer // starts applying saved app volumes
       if let name = argument("--reconnect") { reconnect(name) }
     }
@@ -94,6 +98,14 @@ final class Delegate: NSObject, NSApplicationDelegate {
         try? self.lines.joined(separator: "\n").write(toFile: path, atomically: true, encoding: .utf8)
         NSApp.terminate(nil)
       }
+    }
+    if let path = argument("--login-check") { // switches Open at login on and off again
+      devices.access.openAtLogin(true)
+      lines.append("on: \(devices.access.login.rawValue) \(devices.access.loginProblem ?? "")") // 1 is on, 2 waits for a yes in System Settings
+      devices.access.openAtLogin(false)
+      lines.append("off: \(devices.access.login.rawValue)")
+      try? lines.joined(separator: "\n").write(toFile: path, atomically: true, encoding: .utf8)
+      NSApp.terminate(nil)
     }
     if let path = argument("--live-check") { liveCheck(path) }
     if let path = argument("--switch-check") { switchCheck(path) }
@@ -266,7 +278,7 @@ final class Delegate: NSObject, NSApplicationDelegate {
     devices.scan()
     devices.sound.refresh()
     devices.links.forEach { $0.connect() }
-    var shots: [(String, NSAppearance.Name, String)] = [("mac", .aqua, "mac-light"), ("mac", .darkAqua, "mac-dark"), ("settings", .aqua, "settings-light"), ("settings", .darkAqua, "settings-dark")]
+    var shots: [(String, NSAppearance.Name, String)] = [("mac", .aqua, "mac-light"), ("mac", .darkAqua, "mac-dark"), ("settings", .aqua, "settings-light"), ("settings", .darkAqua, "settings-dark"), ("welcome", .aqua, "welcome-light"), ("welcome", .darkAqua, "welcome-dark")]
     for (i, link) in devices.links.enumerated() {
       shots += [(link.id, .aqua, "\(i)-light"), (link.id, .darkAqua, "\(i)-dark")]
     }
@@ -276,8 +288,9 @@ final class Delegate: NSObject, NSApplicationDelegate {
         return NSApp.terminate(nil)
       }
       let (tab, look, name) = shots.removeFirst()
-      if tab != "settings" { devices.selected = tab }
-      let view = NSHostingView(rootView: Panel(devices: devices, settings: tab == "settings")
+      if tab != "settings", tab != "welcome" { devices.selected = tab }
+      let content = tab == "welcome" ? AnyView(Welcome(devices: devices, access: devices.access) {}) : AnyView(Panel(devices: devices, settings: tab == "settings"))
+      let view = NSHostingView(rootView: content
         .environment(\.controlActiveState, .key).background(Color(nsColor: .windowBackgroundColor)))
       let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 360, height: 760), styleMask: [.borderless], backing: .buffered, defer: false)
       window.isReleasedWhenClosed = false

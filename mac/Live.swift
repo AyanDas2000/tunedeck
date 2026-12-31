@@ -20,6 +20,16 @@ final class Live: ObservableObject {
     }
   }
 
+  private var asking = false
+  /// Listens for a moment even if nothing plays, which is what makes macOS ask for permission.
+  func ask(unlessOpen open: @escaping () -> Bool) {
+    asking = true
+    visible = true
+    DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [weak self] in
+      self?.asking = false
+      if !open() { self?.visible = false }
+    }
+  }
   func choose(_ s: Visual) {
     style = s
     UserDefaults.standard.set(s.rawValue, forKey: "visual")
@@ -40,7 +50,7 @@ final class Live: ObservableObject {
     }
     let now = HAL.number(device, kAudioDevicePropertyNominalSampleRate, Float64(0))
     if view != nil, device != output || now != rate { close() }
-    if playing {
+    if playing || asking {
       quietSince = nil
       if view == nil, device != 0, me != 0, now > 0, Date() > retryAt { open(device, now, me) }
     } else if view != nil {

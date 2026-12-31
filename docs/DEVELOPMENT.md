@@ -69,6 +69,13 @@ Any Bluetooth headphones or speaker gets a tab. `Link.recognise` tries the exact
 - Noise control on an unknown brand needs a driver of its own.
 - Checked 2026-12-29 with `--report FILE --pretend-unknown` and `--pretend-plain` on both devices. Not yet tried on a third device.
 
+## First launch
+`mac/Welcome.swift` shows once, for people with no earlier settings; `--welcome` shows it again. `mac/Access.swift` holds Bluetooth permission and Open at login (`SMAppService`).
+Nothing touches Bluetooth until it is allowed, so macOS never asks before the window has said why. If it is refused, the panel says so.
+- Checked 2026-12-31 with a copy under another bundle identifier: no question for the first seconds, then Bluetooth and sound one at a time, each allowed.
+- Checks: `--login-check FILE` switches Open at login on and off; `--snapshot FOLDER --pretend-refused` draws the panel without Bluetooth.
+- macOS offers no way to read the sound permission, so the window can only say "Asked".
+
 ## Volume memory
 `mac/Volumes.swift` remembers each Bluetooth output's volume and sets it again on reconnect. Tunedeck must be running.
 For 2 s after a reconnect it holds that level, because devices may announce their own. Check: `--volume-log FILE --reconnect NAME`.

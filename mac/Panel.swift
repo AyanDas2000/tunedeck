@@ -21,8 +21,9 @@ struct Panel: View {
             }
           }
           LiveView(live: devices.live, mixer: devices.mixer)
+          BluetoothNote(access: devices.access)
           if settings.value {
-            SettingsView(look: devices.look, live: devices.live)
+            SettingsView(look: devices.look, live: devices.live, access: devices.access)
           } else if let link = devices.current {
             DeviceView(link: link, effects: devices.effects, sound: devices.sound).id(link.id)
           } else {
