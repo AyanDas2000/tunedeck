@@ -12,6 +12,7 @@ cargo build --release --quiet --manifest-path core/Cargo.toml
 swiftc -O -parse-as-library -swift-version 5 -target arm64-apple-macos14.4 \
   -import-objc-header mac/core.h mac/*.swift core/target/release/libtunedeck_core.a \
   -framework IOBluetooth -framework CoreAudio -o "$APP/Contents/MacOS/Tunedeck"
+strip -S "$APP/Contents/MacOS/Tunedeck" # debug notes hold the build folder's path
 mkdir -p "$APP/Contents/Resources"
 cp mac/icon/AppIcon.icns "$APP/Contents/Resources/"
 cp mac/Info.plist "$APP/Contents/Info.plist"
