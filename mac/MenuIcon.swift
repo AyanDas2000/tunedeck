@@ -1,32 +1,23 @@
 import AppKit
 import SwiftUI
 
-/// The app icon's dial, small, as a template so the menu bar tints it.
+/// The app icon's wave and dot, small, as a template so the menu bar tints it. mac/icon/make.swift draws the same shape.
 enum MenuIcon {
-  static let image = draw(0.68)
-  private static func draw(_ level: Double) -> NSImage {
+  static let image: NSImage = {
     let image = NSImage(size: NSSize(width: 18, height: 18), flipped: false) { _ in
-      let mid = NSPoint(x: 9, y: 8.2), end = 225 - 270 * level
-      func arc(_ a: Double, _ b: Double, _ alpha: CGFloat) {
-        let p = NSBezierPath()
-        p.appendArc(withCenter: mid, radius: 7.2, startAngle: a, endAngle: b, clockwise: true)
-        (p.lineWidth, p.lineCapStyle) = (1.9, .round)
-        NSColor.black.withAlphaComponent(alpha).setStroke()
-        p.stroke()
+      let wave = NSBezierPath(), y = 8.5
+      for i in 0...120 {
+        let u = Double(i) / 120, v = min(1, u / 0.92)
+        let point = NSPoint(x: 1.8 + u * 10.4, y: y + 6.2 * (0.5 + 0.5 * cos(.pi * v)) * sin(v * 3 * .pi))
+        i == 0 ? wave.move(to: point) : wave.line(to: point)
       }
-      arc(225, -45, 0.28)
-      arc(225, end, 1)
-      NSColor.black.setFill()
-      NSBezierPath(ovalIn: NSRect(x: mid.x - 4.1, y: mid.y - 4.1, width: 8.2, height: 8.2)).fill()
-      let r = end * .pi / 180, hand = NSBezierPath()
-      hand.move(to: NSPoint(x: mid.x + 1 * cos(r), y: mid.y + 1 * sin(r)))
-      hand.line(to: NSPoint(x: mid.x + 2.9 * cos(r), y: mid.y + 2.9 * sin(r)))
-      (hand.lineWidth, hand.lineCapStyle) = (1.5, .round)
-      NSGraphicsContext.current?.compositingOperation = .destinationOut
-      hand.stroke()
+      (wave.lineWidth, wave.lineCapStyle, wave.lineJoinStyle) = (2.1, .round, .round)
+      NSColor.black.set()
+      wave.stroke()
+      NSBezierPath(ovalIn: NSRect(x: 14.7 - 2.3, y: y - 2.3, width: 4.6, height: 4.6)).fill()
       return true
     }
     image.isTemplate = true
     return image
-  }
+  }()
 }

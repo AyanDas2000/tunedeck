@@ -1,9 +1,7 @@
 // swift mac/icon/make.swift OUT.iconset   draws the app icon at the sizes macOS needs.
-// A volume dial: lit arc around a soft knob. Three big shapes, so it still reads at menu size.
+// A loud wave that settles into a flat line and a dot: noise into quiet. Few, thick shapes, so it still reads small.
 import AppKit
 func rgb(_ v: Int, _ a: CGFloat = 1) -> NSColor { NSColor(srgbRed: CGFloat(v >> 16) / 255, green: CGFloat(v >> 8 & 255) / 255, blue: CGFloat(v & 255) / 255, alpha: a) }
-let mid = NSPoint(x: 512, y: 500)
-func circle(_ r: CGFloat, _ c: NSPoint = mid) -> NSBezierPath { NSBezierPath(ovalIn: NSRect(x: c.x - r, y: c.y - r, width: 2 * r, height: 2 * r)) }
 /// Rounded tile with the smooth corners macOS uses.
 func tile() -> NSBezierPath {
   let p = NSBezierPath(), n = 5.0, r = 412.0
@@ -15,9 +13,16 @@ func tile() -> NSBezierPath {
   p.close()
   return p
 }
-func at(_ degrees: Double, _ r: CGFloat) -> NSPoint { NSPoint(x: mid.x + r * cos(degrees * .pi / 180), y: mid.y + r * sin(degrees * .pi / 180)) }
-func shadow(_ c: NSColor, _ blur: CGFloat, _ dy: CGFloat, _ scale: CGFloat) {
-  let s = NSShadow(); s.shadowColor = c; s.shadowBlurRadius = blur * scale; s.shadowOffset = NSSize(width: 0, height: dy * scale); s.set()
+/// The wave: one and a half turns that die away smoothly. mac/MenuIcon.swift draws the same shape.
+func wave(from x0: Double, to x1: Double, y: Double, height: Double) -> NSBezierPath {
+  let p = NSBezierPath(), settled = 0.92
+  for i in 0...300 {
+    let u = Double(i) / 300, v = min(1, u / settled)
+    let q = NSPoint(x: x0 + u * (x1 - x0), y: y + height * (0.5 + 0.5 * cos(.pi * v)) * sin(v * 3 * .pi))
+    i == 0 ? p.move(to: q) : p.line(to: q)
+  }
+  (p.lineCapStyle, p.lineJoinStyle) = (.round, .round)
+  return p
 }
 func draw(_ px: Int) -> Data {
   let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: px, pixelsHigh: px, bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)!
@@ -26,32 +31,14 @@ func draw(_ px: Int) -> Data {
   let scale = CGFloat(px) / 1024
   let t = NSAffineTransform(); t.scale(by: scale); t.concat()
   let body = tile()
-  NSGradient(colors: [rgb(0x17685F), rgb(0x0C3F3B), rgb(0x061F1E)], atLocations: [0, 0.5, 1], colorSpace: .sRGB)!.draw(in: body, angle: -90)
+  NSGradient(starting: rgb(0xD3F8EA), ending: rgb(0x6FD8C0))!.draw(in: body, angle: -90)
+  let y = 488.0, line = wave(from: 214, to: 720, y: y, height: 250) // a little low: the first peak is the tallest
+  line.lineWidth = 82; rgb(0x12302F).setStroke(); line.stroke()
+  rgb(0xFF6A4D).setFill(); NSBezierPath(ovalIn: NSRect(x: 774 - 84, y: y - 84, width: 168, height: 168)).fill()
+  // A soft light edge at the top.
   body.addClip()
-  NSGradient(starting: rgb(0x7FF5E0, 0.26), ending: rgb(0x7FF5E0, 0))!.draw(fromCenter: NSPoint(x: 512, y: 880), radius: 0, toCenter: NSPoint(x: 512, y: 880), radius: 620, options: [])
-  // Track, then the lit part from lower left, clockwise.
-  let from = 225.0, to = -45.0, lit = 22.0, r: CGFloat = 296, w: CGFloat = 62
-  let track = NSBezierPath(); track.appendArc(withCenter: mid, radius: r, startAngle: from, endAngle: to, clockwise: true)
-  track.lineWidth = w; track.lineCapStyle = .round; rgb(0x021413, 0.55).setStroke(); track.stroke()
-  g.saveGraphicsState()
-  shadow(rgb(0x4CF0D6, 0.55), 46, 0, scale)
-  g.cgContext.beginTransparencyLayer(auxiliaryInfo: nil)
-  let steps = 150
-  for i in 0..<steps {
-    let a = from + (lit - from) * Double(i) / Double(steps), b = from + (lit - from) * Double(i + 1) / Double(steps), x = CGFloat(i) / CGFloat(steps - 1)
-    let part = NSBezierPath(); part.appendArc(withCenter: mid, radius: r, startAngle: a, endAngle: b - 0.4, clockwise: true)
-    part.lineWidth = w; part.lineCapStyle = i == 0 || i == steps - 1 ? .round : .butt
-    rgb(0x1FA596).blended(withFraction: x, of: rgb(0xB4FFEF))!.setStroke(); part.stroke()
-  }
-  g.cgContext.endTransparencyLayer()
-  g.restoreGraphicsState()
-  // Knob: raised disc, lit rim, slightly hollow face.
-  g.saveGraphicsState(); shadow(rgb(0x000000, 0.6), 60, -30, scale); rgb(0x12312F).setFill(); circle(212).fill(); g.restoreGraphicsState()
-  NSGradient(starting: rgb(0xF6FFFD), ending: rgb(0x9CC9C3))!.draw(in: circle(212), angle: -90)
-  NSGradient(starting: rgb(0xD3EAE6), ending: rgb(0xFBFFFE))!.draw(in: circle(194), angle: -90)
-  // Pointer, aimed at the end of the lit arc.
-  let hand = NSBezierPath(); hand.move(to: at(lit, 92)); hand.line(to: at(lit, 150))
-  hand.lineWidth = 44; hand.lineCapStyle = .round; rgb(0x0B5C54).setStroke(); hand.stroke()
+  g.cgContext.addPath(body.cgPath); g.cgContext.setLineWidth(8); g.cgContext.replacePathWithStrokedPath(); g.cgContext.clip()
+  NSGradient(starting: rgb(0xFFFFFF, 0.55), ending: rgb(0xFFFFFF, 0))!.draw(from: NSPoint(x: 0, y: 924), to: NSPoint(x: 0, y: 620), options: [])
   g.flushGraphics()
   return rep.representation(using: .png, properties: [:])!
 }

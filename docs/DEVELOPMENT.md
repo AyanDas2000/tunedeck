@@ -55,7 +55,7 @@ Wallpaper cannot read pictures kept in another app's private folder (Irvue does 
 
 ## Install
 `./build.sh install` puts it in /Applications. `./build.sh release` makes the DMG and zip in `dist/`. Opening it from the app drawer shows the panel in its own window (`Floating.swift`), since macOS cannot open a menu bar panel from code.
-The menu bar dial is still, by choice.
+The menu bar icon is still, by choice.
 
 ## Mac equalizer
 The Mac tab always shows the equalizer and Wide stereo for the Mac's own (or wired) speakers, with eight profiles (`Shaping.profiles`). The same card serves unknown devices. Curves were set by judgement; all were checked offline against the sound engine on 2026-12-29.

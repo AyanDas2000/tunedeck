@@ -70,7 +70,7 @@ A live view of whatever is playing, in five styles. The colours can follow the a
 
 1. **Download** `Tunedeck.dmg` from the [latest release](../../releases/latest).
 2. **Open it** and drag **Tunedeck** onto **Applications**.
-3. **Open Tunedeck.** The first time, macOS stops it (see below). After that it lives in the menu bar, as a small dial.
+3. **Open Tunedeck.** The first time, macOS stops it (see below). After that it lives in the menu bar, as a small wave with a dot.
 
 To start it with your Mac, add it in **System Settings › General › Login Items & Extensions**.
 
