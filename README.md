@@ -29,6 +29,10 @@
 
 Headphones and Bluetooth speakers keep their best settings inside a phone app. Tunedeck brings them to the Mac, next to the sound controls macOS leaves out.
 
+## Watch the film
+
+https://github.com/user-attachments/assets/6ae4ad35-3f0f-4688-9b1b-a6a2afaa7bac
+
 ---
 
 ## What it does
